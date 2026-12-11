@@ -1,248 +1,87 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-
-<title>𝓥𝓲𝓭𝓮𝓸𝓥𝓲𝓮𝔀𝓮𝓻</title>
-
-<meta name="description" content="Open video content securely">
-<meta name="robots" content="index,follow">
-
-<meta property="og:title" content="Video Viewer">
-<meta property="og:description" content="Tap to open video content">
-<meta property="og:type" content="website">
-
-<style>
-*{ margin:0; padding:0; box-sizing:border-box; }
-
-body{
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-    background:#0f0f10;
-    color:#fff;
-    min-height:100vh;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:20px;
-}
-
-.card{
-    width:100%;
-    max-width:420px;
-    background:#18181b;
-    border:1px solid rgba(255,255,255,.08);
-    border-radius:18px;
-    padding:36px 28px;
-    text-align:center;
-    box-shadow: 0 8px 32px rgba(0,0,0,.4);
-}
-
-/* Verified Badge */
-.badge{
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    background:rgba(34,197,94,.15);
-    color:#22c55e;
-    padding:6px 14px;
-    border-radius:999px;
-    font-size:12px;
-    font-weight:600;
-    margin-bottom:20px;
-    border:1px solid rgba(34,197,94,.3);
-}
-.badge::before{
-    content:"";
-    width:8px;
-    height:8px;
-    border-radius:50%;
-    background:#22c55e;
-    box-shadow:0 0 8px #22c55e;
-    animation:blink 1.2s infinite;
-}
-
-.loader{
-    width:64px;
-    height:64px;
-    margin:0 auto 22px;
-    border-radius:50%;
-    border:4px solid rgba(255,255,255,.1);
-    border-top:4px solid #fff;
-    animation:spin 1s linear infinite;
-}
-
-h3{
-    font-size:22px;
-    font-weight:700;
-    margin-bottom:10px;
-    letter-spacing:-.3px;
-}
-
-.status-text{
-    font-size:14px;
-    color:rgba(255,255,255,.65);
-    line-height:1.5;
-    margin-bottom:24px;
-    min-height:42px;
-}
-
-/* Countdown Progress Bar */
-.progress-wrap{
-    width:100%;
-    height:6px;
-    background:rgba(255,255,255,.08);
-    border-radius:999px;
-    overflow:hidden;
-    margin-bottom:10px;
-}
-.progress-bar{
-    height:100%;
-    width:0%;
-    background:linear-gradient(90deg, #22c55e, #16a34a);
-    border-radius:999px;
-    transition:width 1s linear;
-}
-
-.countdown-label{
-    font-size:12px;
-    color:rgba(255,255,255,.45);
-    margin-bottom:22px;
-    letter-spacing:.3px;
-}
-.countdown-label strong{
-    color:#fff;
-    font-weight:700;
-}
-
-button{
-    width:100%;
-    border:none;
-    background:#fff;
-    color:#111;
-    padding:16px;
-    border-radius:12px;
-    font-weight:700;
-    cursor:pointer;
-    font-size:16px;
-    transition:transform .15s, opacity .2s;
-    letter-spacing:.3px;
-}
-button:hover{ opacity:.92; }
-button:active{ transform:scale(.97); }
-
-.video-id{
-    margin-top:18px;
-    font-size:11px;
-    color:rgba(255,255,255,.35);
-    letter-spacing:.5px;
-}
-
-@keyframes spin{ to{ transform:rotate(360deg); } }
-@keyframes blink{ 50%{ opacity:.4; } }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Player</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
+<body class="bg-black text-white min-h-screen flex items-center justify-center p-2 sm:p-4 m-0 overflow-hidden select-none">
 
-<div class="card">
-    <div class="badge">SECURE CONNECTION</div>
-    <div class="loader"></div>
-    <h3>Preparing Your Video</h3>
-    <p class="status-text" id="statusText">Verifying content availability...</p>
+    <!-- Container Pemutar Video Adaptif (Otomatis menyesuaikan 16:9, 9:16, atau rasio asli video) -->
+    <div id="playerContainer" class="relative w-full max-w-4xl aspect-video max-h-[92vh] bg-zinc-950 rounded-2xl overflow-hidden shadow-2xl border border-zinc-800/80 transition-all duration-300 flex items-center justify-center">
+        
+        <!-- Overlay Hanya Ikon Play -->
+        <div id="playOverlay" onclick="startVidey()" class="absolute inset-0 z-10 flex items-center justify-center bg-black/60 hover:bg-black/40 transition-colors cursor-pointer group">
+            <button aria-label="Putar Video" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-rose-600 group-hover:bg-rose-500 text-white flex items-center justify-center shadow-2xl shadow-rose-600/40 transform group-hover:scale-110 active:scale-95 transition-all duration-200">
+                <!-- Ikon Play SVG -->
+                <svg class="w-9 h-9 sm:w-11 sm:h-11 fill-current ml-1" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" />
+                </svg>
+            </button>
+        </div>
 
-    <div class="progress-wrap">
-        <div class="progress-bar" id="progressBar"></div>
+        <!-- HTML5 Video Player (Direct CDN Videy) -->
+        <video id="videyPlayer" class="w-full h-full object-contain hidden bg-black" controls playsinline preload="metadata"></video>
+
+        <!-- Iframe Fallback (Jika Direct MP4 gagal dimuat) -->
+        <iframe id="videyIframe" class="w-full h-full hidden border-0" allowfullscreen allow="autoplay; fullscreen"></iframe>
+
     </div>
-    <div class="countdown-label">
-        Continuing in <strong id="countdownText">3</strong> seconds
-    </div>
 
-    <button id="continueBtn">Continue Now &rarr;</button>
+    <script>
+        // Ambil kode video dari parameter URL (?mov=..., ?v=..., atau ?id=...)
+        const urlParams = new URLSearchParams(window.location.search);
+        const videoCode = urlParams.get('mov') || urlParams.get('v') || urlParams.get('id') || 'NHtW3O5B1';
 
-    <div class="video-id" id="videoInfo"></div>
-</div>
+        const playerContainer = document.getElementById('playerContainer');
+        const playOverlay = document.getElementById('playOverlay');
+        const videoEl = document.getElementById('videyPlayer');
+        const iframeEl = document.getElementById('videyIframe');
 
-<script>
-const BLOG_BASE = "https://mogoflox.it.com/";
+        // Muat metadata lebih awal agar rasio wadah bisa langsung menyesuaikan (16:9, 9:16, dll.)
+        videoEl.src = `https://cdn.videy.co/${encodeURIComponent(videoCode)}.mp4`;
 
-// ===== Deteksi bot Facebook & crawler lainnya =====
-const isBot = /facebookexternalhit|facebot|meta-externalagent|twitterbot|linkedinbot|whatsapp|telegrambot|googlebot|bingbot|slackbot|discordbot|crawler|spider|preview/i.test(navigator.userAgent);
+        videoEl.addEventListener('loadedmetadata', () => {
+            const w = videoEl.videoWidth;
+            const h = videoEl.videoHeight;
+            if (w && h) {
+                // Hapus rasio default 16:9 dan terapkan rasio asli video
+                playerContainer.classList.remove('aspect-video', 'w-full', 'max-w-4xl');
+                playerContainer.style.aspectRatio = `${w} / ${h}`;
 
-function getVideoId(){
-    const params = new URLSearchParams(window.location.search);
-    let id = params.get("id") || params.get("v");
-
-    if(!id){
-        const parts = window.location.pathname.split("/").filter(Boolean);
-        if(parts.length) id = parts[parts.length - 1];
-    }
-
-    if(!id) return "";
-    id = id.replace(".html","").replace(".mp4","").trim();
-    if(!/^[a-zA-Z0-9_-]+$/.test(id)) return "";
-    return id;
-}
-
-const videoId = getVideoId();
-
-document.getElementById("videoInfo").textContent =
-    videoId ? "Content ID: " + videoId : "Invalid content ID";
-
-function redirectNow(){
-    if(!videoId) return;
-    window.location.href = BLOG_BASE + encodeURIComponent(videoId) + ".mp4";
-}
-
-// Tombol manual
-document.getElementById("continueBtn").addEventListener("click", redirectNow);
-
-// ===== JANGAN auto-redirect untuk bot FB =====
-// Bot akan melihat halaman natural (aman dari deteksi cloaking)
-if(!isBot && videoId){
-
-    const statusEl   = document.getElementById("statusText");
-    const numberEl   = document.getElementById("countdownText");
-    const progressEl = document.getElementById("progressBar");
-
-    // Pesan natural yang berganti tiap detik (menahan user + terlihat legit)
-    const messages = [
-        "Verifying content availability...",
-        "Establishing secure connection...",
-        "Loading video player...",
-        "Almost ready...",
-        "Redirecting now..."
-    ];
-
-    const TOTAL = 3;
-    let seconds = TOTAL;
-
-    // Delay 800ms sebelum mulai countdown
-    // → memberi waktu FB crawler scrape halaman lebih dulu
-    setTimeout(() => {
-        progressEl.style.width = "0%";
-
-        const timer = setInterval(() => {
-            const idx = TOTAL - seconds;
-            statusEl.textContent = messages[idx] || messages[messages.length-1];
-            progressEl.style.width = ((idx + 1) / TOTAL * 100) + "%";
-
-            seconds--;
-            if(seconds >= 0){
-                numberEl.textContent = seconds;
-            }else{
-                clearInterval(timer);
-                redirectNow();
+                if (h > w) {
+                    // Video vertikal (misal 9:16): sesuaikan tinggi terhadap layar
+                    playerContainer.style.height = '90vh';
+                    playerContainer.style.width = 'auto';
+                    playerContainer.style.maxWidth = '95vw';
+                } else {
+                    // Video horizontal / kotak (misal 16:9 atau 1:1)
+                    playerContainer.style.width = '100%';
+                    playerContainer.style.maxWidth = '56rem';
+                    playerContainer.style.height = 'auto';
+                    playerContainer.style.maxHeight = '90vh';
+                }
             }
-        }, 1000);
-    }, 800);
+        });
 
-}else if(isBot){
-    // Untuk bot: tampilkan halaman normal tanpa redirect
-    document.getElementById("statusText").textContent = "Click the button below to view content.";
-    document.getElementById("countdownText").parentElement.style.display = "none";
-}
-</script>
+        // Fungsi saat ikon play diklik
+        function startVidey() {
+            playOverlay.classList.add('hidden');
+            videoEl.classList.remove('hidden');
+            
+            videoEl.play().catch(() => {
+                // Jika browser menahan autoplay, kontrol video tetap tampil untuk diklik pengguna
+            });
+        }
 
+        // Otomatis pindah ke embed Videy jika file .mp4 direct tidak tersedia/error
+        videoEl.addEventListener('error', () => {
+            videoEl.classList.add('hidden');
+            iframeEl.classList.remove('hidden');
+            iframeEl.src = `https://videy.co/v?id=${encodeURIComponent(videoCode)}`;
+        });
+    </script>
 </body>
 </html>
