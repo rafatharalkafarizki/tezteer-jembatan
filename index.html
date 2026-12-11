@@ -3,22 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Loading video bridge page">
-    <title>Loading Video...</title>
+    <title>Landing Page Video Player</title>
     <style>
-        /* Reset dasar */
+        :root {
+            --bg-color: #0a0a0a;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-color: #ffffff;
+            --accent-color: #3b82f6;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
-        /* Gaya tubuh halaman */
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #0f0f0f;
-            background-image: radial-gradient(circle at center, #1a1a1a 0%, #0f0f0f 100%);
-            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -26,150 +30,284 @@
             overflow: hidden;
         }
 
-        /* Kontainer utama */
         .container {
-            text-align: center;
-            padding: 2rem;
-            max-width: 500px;
             width: 90%;
+            max-width: 800px;
+            aspect-ratio: 16 / 9;
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            background: #111;
         }
 
-        /* Animasi loading spinner */
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none; /* Hidden until loaded */
+        }
+
+        /* Glassmorphism Play Button */
+        .play-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .play-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .play-icon {
+            width: 0;
+            height: 0;
+            border-top: 15px solid transparent;
+            border-bottom: 15px solid transparent;
+            border-left: 25px solid white;
+            margin-left: 5px;
+        }
+
+        /* Loading Animation */
         .loader {
-            width: 60px;
-            height: 60px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
             border: 4px solid rgba(255, 255, 255, 0.1);
-            border-top: 4px solid #e50914; /* Warna aksen merah */
+            border-left-color: var(--accent-color);
             border-radius: 50%;
             animation: spin 1s linear infinite;
-            margin: 0 auto 2rem auto;
+            display: none;
+            z-index: 5;
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
         }
 
-        /* Tipografi */
-        h1 {
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            color: #f5f5f5;
+        /* Custom Controls */
+        .controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 15px;
+            background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+            display: none;
+            gap: 15px;
+            align-items: center;
+            z-index: 10;
         }
 
-        p {
-            font-size: 1rem;
-            color: #a3a3a3;
-            margin-bottom: 2rem;
-        }
-
-        /* Gaya untuk ID Video */
-        .video-id {
-            font-family: 'Courier New', Courier, monospace;
-            background: rgba(255, 255, 255, 0.1);
-            padding: 0.25rem 0.6rem;
-            border-radius: 4px;
-            color: #e50914;
-            font-weight: bold;
-            letter-spacing: 1px;
-        }
-
-        /* Tombol Call-to-Action (CTA) */
-        .cta-button {
-            display: inline-block;
-            background-color: #e50914;
-            color: #ffffff;
-            text-decoration: none;
-            padding: 1rem 2.5rem;
-            border-radius: 6px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            transition: all 0.3s ease;
+        .control-btn {
+            background: none;
             border: none;
+            color: white;
             cursor: pointer;
-            box-shadow: 0 4px 15px rgba(229, 9, 20, 0.3);
+            font-size: 18px;
+            opacity: 0.8;
+            transition: opacity 0.2s;
         }
 
-        .cta-button:hover {
-            background-color: #f40612;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(229, 9, 20, 0.4);
+        .control-btn:hover {
+            opacity: 1;
         }
 
-        .cta-button:active {
-            transform: translateY(0);
+        .progress-bar {
+            flex-grow: 1;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            cursor: pointer;
+            position: relative;
         }
 
-        /* Footer */
-        .footer {
-            margin-top: 3rem;
-            font-size: 0.8rem;
-            color: #555;
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-color);
+            width: 0%;
+            border-radius: 5px;
         }
 
-        /* Animasi denyut (pulse) untuk teks loading */
-        .pulse {
-            animation: pulse 2s infinite;
+        .time-display {
+            font-size: 14px;
+            min-width: 80px;
+            text-align: center;
         }
 
-        @keyframes pulse {
-            0% { opacity: 1; }
-            50% { opacity: 0.6; }
-            100% { opacity: 1; }
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                width: 95%;
+                border-radius: 8px;
+            }
+            .play-button {
+                width: 60px;
+                height: 60px;
+            }
+            .play-icon {
+                border-top: 10px solid transparent;
+                border-bottom: 10px solid transparent;
+                border-left: 18px solid white;
+            }
         }
     </style>
 </head>
 <body>
+
     <div class="container">
-        <!-- Ikon Loading -->
-        <div class="loader"></div>
-        
-        <!-- Teks Utama -->
-        <h1 class="pulse">Loading video...</h1>
-        <p>Video ID: <span class="video-id" id="videoId">Unknown</span></p>
-        
-        <!-- Tombol Aksi -->
-        <button class="cta-button" onclick="continueToVideo()">Lanjutkan ke Video</button>
-        
-        <!-- Footer -->
-        <div class="footer">
-            <p>Pastikan koneksi internet Anda stabil.</p>
+        <!-- Loader -->
+        <div class="loader" id="loader"></div>
+
+        <!-- Video Element -->
+        <video id="videoPlayer" playsinline></video>
+
+        <!-- Play Button Overlay -->
+        <div class="play-button" id="playButton">
+            <div class="play-icon"></div>
+        </div>
+
+        <!-- Custom Controls -->
+        <div class="controls" id="controls">
+            <button class="control-btn" id="togglePlayBtn">⏸️</button>
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="time-display" id="timeDisplay">0:00 / 0:00</div>
+            <button class="control-btn" id="muteBtn">🔊</button>
         </div>
     </div>
 
     <script>
-        // Fungsi untuk mengambil parameter 'mov' dari URL
-        function getVideoId() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const movParam = urlParams.get('mov');
-            return movParam || 'NHtW3O5B1'; // Fallback default jika tidak ada parameter
-        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const video = document.getElementById('videoPlayer');
+            const playButton = document.getElementById('playButton');
+            const loader = document.getElementById('loader');
+            const controls = document.getElementById('controls');
+            const togglePlayBtn = document.getElementById('togglePlayBtn');
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressFill');
+            const timeDisplay = document.getElementById('timeDisplay');
+            const muteBtn = document.getElementById('muteBtn');
 
-        // Tampilkan ID Video di halaman
-        document.getElementById('videoId').textContent = getVideoId();
+            // Get video URL from query parameter 'mov' or use a default sample
+            const params = new URLSearchParams(window.location.search);
+            let videoSrc = params.get('mov') ? `https://spec-9if.pages.dev/?mov=${params.get('mov')}` : 'https://www.w3schools.com/html/mov_bbb.mp4';
+            
+            // Note: In a real scenario, you might need to handle CORS or specific API endpoints for the video source.
+            // For this demo, we assume the src is directly playable or fallback to sample.
+            if (!params.get('mov')) {
+                 video.src = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
+            } else {
+                 // If using the exact link structure, ensure it resolves to a direct video file
+                 video.src = `https://spec-9if.pages.dev/video/${params.get('mov')}.mp4`; 
+            }
 
-        // Fungsi ketika tombol diklik
-        function continueToVideo() {
-            const videoId = getVideoId();
-            
-            // OPSI 1: Tampilkan alert (untuk testing)
-            // alert(`Memuat video dengan ID: ${videoId}`);
-            
-            // OPSI 2: Redirect ke halaman tujuan (Hapus komentar di bawah untuk mengaktifkan)
-            // Ganti 'https://example.com/watch' dengan URL tujuan Anda yang sebenarnya
-            // window.location.href = `https://example.com/watch?v=${videoId}`;
-            
-            // OPSI 3: Buka di tab baru
-            // window.open(`https://example.com/watch?v=${videoId}`, '_blank');
-            
-            console.log("Tombol diklik untuk video ID:", videoId);
-        }
+            video.preload = 'metadata';
 
-        // OPSI TAMBAHAN: Auto-redirect setelah 5 detik (Hapus komentar jika ingin dipakai)
-        // setTimeout(() => {
-        //     continueToVideo();
-        // }, 5000);
+            // Handle Video Metadata Loaded
+            video.addEventListener('loadedmetadata', () => {
+                loader.style.display = 'none';
+                playButton.style.display = 'flex';
+                updateTime();
+            });
+
+            // Handle Errors
+            video.addEventListener('error', () => {
+                loader.style.display = 'none';
+                alert('Gagal memuat video. Silakan coba lagi.');
+            });
+
+            // Play Button Click
+            playButton.addEventListener('click', () => {
+                video.play().catch(error => console.log("Playback error:", error));
+                playButton.style.display = 'none';
+                controls.style.display = 'flex';
+                togglePlayBtn.textContent = '⏸️';
+            });
+
+            // Toggle Play/Pause via Control Bar
+            togglePlayBtn.addEventListener('click', () => {
+                if (video.paused) {
+                    video.play();
+                    togglePlayBtn.textContent = '⏸️';
+                } else {
+                    video.pause();
+                    togglePlayBtn.textContent = '▶️';
+                }
+            });
+
+            // Update Progress and Time
+            video.addEventListener('timeupdate', () => {
+                const progress = (video.currentTime / video.duration) * 100;
+                progressFill.style.width = `${progress}%`;
+                updateTime();
+            });
+
+            function updateTime() {
+                const current = formatTime(video.currentTime);
+                const duration = formatTime(video.duration || 0);
+                timeDisplay.textContent = `${current} / ${duration}`;
+            }
+
+            function formatTime(seconds) {
+                if (isNaN(seconds)) return "0:00";
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            }
+
+            // Seek on Progress Bar Click
+            progressBar.addEventListener('click', (e) => {
+                const rect = progressBar.getBoundingClientRect();
+                const pos = (e.clientX - rect.left) / rect.width;
+                video.currentTime = pos * video.duration;
+            });
+
+            // Mute Toggle
+            muteBtn.addEventListener('click', () => {
+                video.muted = !video.muted;
+                muteBtn.textContent = video.muted ? '🔇' : '🔊';
+            });
+
+            // Show controls on mouse move over container, hide after delay
+            let hideControlsTimeout;
+            const container = document.querySelector('.container');
+            
+            container.addEventListener('mousemove', () => {
+                controls.style.opacity = '1';
+                clearTimeout(hideControlsTimeout);
+                hideControlsTimeout = setTimeout(() => {
+                    if (!video.paused) {
+                        controls.style.opacity = '0';
+                    }
+                }, 3000);
+            });
+            
+            // Ensure controls are visible when paused
+            video.addEventListener('pause', () => {
+                controls.style.opacity = '1';
+                clearTimeout(hideControlsTimeout);
+            });
+        });
     </script>
 </body>
 </html>
