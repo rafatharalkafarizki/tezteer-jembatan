@@ -1,87 +1,175 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Video Player</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="description" content="Loading video bridge page">
+    <title>Loading Video...</title>
+    <style>
+        /* Reset dasar */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Gaya tubuh halaman */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0f0f0f;
+            background-image: radial-gradient(circle at center, #1a1a1a 0%, #0f0f0f 100%);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Kontainer utama */
+        .container {
+            text-align: center;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        /* Animasi loading spinner */
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #e50914; /* Warna aksen merah */
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Tipografi */
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #f5f5f5;
+        }
+
+        p {
+            font-size: 1rem;
+            color: #a3a3a3;
+            margin-bottom: 2rem;
+        }
+
+        /* Gaya untuk ID Video */
+        .video-id {
+            font-family: 'Courier New', Courier, monospace;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            color: #e50914;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* Tombol Call-to-Action (CTA) */
+        .cta-button {
+            display: inline-block;
+            background-color: #e50914;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 1rem 2.5rem;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(229, 9, 20, 0.3);
+        }
+
+        .cta-button:hover {
+            background-color: #f40612;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(229, 9, 20, 0.4);
+        }
+
+        .cta-button:active {
+            transform: translateY(0);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 3rem;
+            font-size: 0.8rem;
+            color: #555;
+        }
+
+        /* Animasi denyut (pulse) untuk teks loading */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+    </style>
 </head>
-<body class="bg-black text-white min-h-screen flex items-center justify-center p-2 sm:p-4 m-0 overflow-hidden select-none">
-
-    <!-- Container Pemutar Video Adaptif (Otomatis menyesuaikan 16:9, 9:16, atau rasio asli video) -->
-    <div id="playerContainer" class="relative w-full max-w-4xl aspect-video max-h-[92vh] bg-zinc-950 rounded-2xl overflow-hidden shadow-2xl border border-zinc-800/80 transition-all duration-300 flex items-center justify-center">
+<body>
+    <div class="container">
+        <!-- Ikon Loading -->
+        <div class="loader"></div>
         
-        <!-- Overlay Hanya Ikon Play -->
-        <div id="playOverlay" onclick="startVidey()" class="absolute inset-0 z-10 flex items-center justify-center bg-black/60 hover:bg-black/40 transition-colors cursor-pointer group">
-            <button aria-label="Putar Video" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-rose-600 group-hover:bg-rose-500 text-white flex items-center justify-center shadow-2xl shadow-rose-600/40 transform group-hover:scale-110 active:scale-95 transition-all duration-200">
-                <!-- Ikon Play SVG -->
-                <svg class="w-9 h-9 sm:w-11 sm:h-11 fill-current ml-1" viewBox="0 0 24 24">
-                    <path d="M8 5v14l11-7z" />
-                </svg>
-            </button>
+        <!-- Teks Utama -->
+        <h1 class="pulse">Loading video...</h1>
+        <p>Video ID: <span class="video-id" id="videoId">Unknown</span></p>
+        
+        <!-- Tombol Aksi -->
+        <button class="cta-button" onclick="continueToVideo()">Lanjutkan ke Video</button>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>Pastikan koneksi internet Anda stabil.</p>
         </div>
-
-        <!-- HTML5 Video Player (Direct CDN Videy) -->
-        <video id="videyPlayer" class="w-full h-full object-contain hidden bg-black" controls playsinline preload="metadata"></video>
-
-        <!-- Iframe Fallback (Jika Direct MP4 gagal dimuat) -->
-        <iframe id="videyIframe" class="w-full h-full hidden border-0" allowfullscreen allow="autoplay; fullscreen"></iframe>
-
     </div>
 
     <script>
-        // Ambil kode video dari parameter URL (?mov=..., ?v=..., atau ?id=...)
-        const urlParams = new URLSearchParams(window.location.search);
-        const videoCode = urlParams.get('mov') || urlParams.get('v') || urlParams.get('id') || 'NHtW3O5B1';
-
-        const playerContainer = document.getElementById('playerContainer');
-        const playOverlay = document.getElementById('playOverlay');
-        const videoEl = document.getElementById('videyPlayer');
-        const iframeEl = document.getElementById('videyIframe');
-
-        // Muat metadata lebih awal agar rasio wadah bisa langsung menyesuaikan (16:9, 9:16, dll.)
-        videoEl.src = `https://cdn.videy.co/${encodeURIComponent(videoCode)}.mp4`;
-
-        videoEl.addEventListener('loadedmetadata', () => {
-            const w = videoEl.videoWidth;
-            const h = videoEl.videoHeight;
-            if (w && h) {
-                // Hapus rasio default 16:9 dan terapkan rasio asli video
-                playerContainer.classList.remove('aspect-video', 'w-full', 'max-w-4xl');
-                playerContainer.style.aspectRatio = `${w} / ${h}`;
-
-                if (h > w) {
-                    // Video vertikal (misal 9:16): sesuaikan tinggi terhadap layar
-                    playerContainer.style.height = '90vh';
-                    playerContainer.style.width = 'auto';
-                    playerContainer.style.maxWidth = '95vw';
-                } else {
-                    // Video horizontal / kotak (misal 16:9 atau 1:1)
-                    playerContainer.style.width = '100%';
-                    playerContainer.style.maxWidth = '56rem';
-                    playerContainer.style.height = 'auto';
-                    playerContainer.style.maxHeight = '90vh';
-                }
-            }
-        });
-
-        // Fungsi saat ikon play diklik
-        function startVidey() {
-            playOverlay.classList.add('hidden');
-            videoEl.classList.remove('hidden');
-            
-            videoEl.play().catch(() => {
-                // Jika browser menahan autoplay, kontrol video tetap tampil untuk diklik pengguna
-            });
+        // Fungsi untuk mengambil parameter 'mov' dari URL
+        function getVideoId() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const movParam = urlParams.get('mov');
+            return movParam || 'NHtW3O5B1'; // Fallback default jika tidak ada parameter
         }
 
-        // Otomatis pindah ke embed Videy jika file .mp4 direct tidak tersedia/error
-        videoEl.addEventListener('error', () => {
-            videoEl.classList.add('hidden');
-            iframeEl.classList.remove('hidden');
-            iframeEl.src = `https://videy.co/v?id=${encodeURIComponent(videoCode)}`;
-        });
+        // Tampilkan ID Video di halaman
+        document.getElementById('videoId').textContent = getVideoId();
+
+        // Fungsi ketika tombol diklik
+        function continueToVideo() {
+            const videoId = getVideoId();
+            
+            // OPSI 1: Tampilkan alert (untuk testing)
+            // alert(`Memuat video dengan ID: ${videoId}`);
+            
+            // OPSI 2: Redirect ke halaman tujuan (Hapus komentar di bawah untuk mengaktifkan)
+            // Ganti 'https://example.com/watch' dengan URL tujuan Anda yang sebenarnya
+            // window.location.href = `https://example.com/watch?v=${videoId}`;
+            
+            // OPSI 3: Buka di tab baru
+            // window.open(`https://example.com/watch?v=${videoId}`, '_blank');
+            
+            console.log("Tombol diklik untuk video ID:", videoId);
+        }
+
+        // OPSI TAMBAHAN: Auto-redirect setelah 5 detik (Hapus komentar jika ingin dipakai)
+        // setTimeout(() => {
+        //     continueToVideo();
+        // }, 5000);
     </script>
 </body>
 </html>
